@@ -36,6 +36,7 @@ DEFAULTS: dict[str, Any] = {
     "AUTO_DELETE_ON_TIMER_END": True,
     "AUTO_DELETE_ON_EXIT": False,
     "TIMER_MINUTES": 15,
+    "SELF_DESTRUCT_DELAY_SECONDS": 10,
     "MAX_SEARCH_RESULTS": 20,
     "STEAM_MANIFEST_PATH": None,
 }
@@ -99,6 +100,7 @@ def _get_default_json_content() -> str:
         "AUTO_DELETE_ON_TIMER_END": DEFAULTS["AUTO_DELETE_ON_TIMER_END"],
         "AUTO_DELETE_ON_EXIT": DEFAULTS["AUTO_DELETE_ON_EXIT"],
         "TIMER_MINUTES": DEFAULTS["TIMER_MINUTES"],
+        "SELF_DESTRUCT_DELAY_SECONDS": DEFAULTS["SELF_DESTRUCT_DELAY_SECONDS"],
     }
     return json.dumps(content, indent=2)
 
@@ -138,7 +140,7 @@ def _load_settings():
 
 _user = _load_settings()
 
-_MINIMUMS = {"TIMER_MINUTES": 1, "MAX_SEARCH_RESULTS": 1}
+_MINIMUMS = {"TIMER_MINUTES": 1, "MAX_SEARCH_RESULTS": 1, "SELF_DESTRUCT_DELAY_SECONDS": 0}
 
 
 def _get_validated(name: str) -> Any:
@@ -266,6 +268,7 @@ AUTO_CLOSE = _get_validated("AUTO_CLOSE")
 AUTO_DELETE_ON_TIMER_END = _get_validated("AUTO_DELETE_ON_TIMER_END")
 AUTO_DELETE_ON_EXIT = _get_validated("AUTO_DELETE_ON_EXIT")
 TIMER_MINUTES = _get_validated("TIMER_MINUTES")
+SELF_DESTRUCT_DELAY_SECONDS = _get_validated("SELF_DESTRUCT_DELAY_SECONDS")
 STEAM_MANIFEST_PATH = _get_validated("STEAM_MANIFEST_PATH")
 
 

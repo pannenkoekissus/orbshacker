@@ -25,12 +25,13 @@ class TestResolveConfig:
     def test_baked_config_wins(self):
         with patch(
             "orbshacker.timer.ORBSHACKER_BAKED_CONFIG",
-            {"TIMER_MINUTES": 45, "AUTO_DELETE_ON_TIMER_END": False},
+            {"TIMER_MINUTES": 45, "AUTO_DELETE_ON_TIMER_END": False, "SELF_DESTRUCT_DELAY_SECONDS": 3},
             create=True,
         ):
             cfg = resolve_config()
         assert cfg["TIMER_MINUTES"] == 45
         assert cfg["AUTO_DELETE_ON_TIMER_END"] is False
+        assert cfg["SELF_DESTRUCT_DELAY_SECONDS"] == 3
 
     def test_explicit_minutes_win_over_baked(self):
         with patch("orbshacker.timer.ORBSHACKER_BAKED_CONFIG", {"TIMER_MINUTES": 45}, create=True):
@@ -40,6 +41,7 @@ class TestResolveConfig:
     def test_defaults_without_baked(self):
         cfg = resolve_config()
         assert cfg["TIMER_MINUTES"] == 15
+        assert cfg["SELF_DESTRUCT_DELAY_SECONDS"] == 10
         assert cfg["CLEANUP_DIRS"] == []
 
 

@@ -56,7 +56,7 @@ You search for the game by name directly inside the tool. The tool fetches the g
 
 **Self-Executing Timer & Embedded Config** builds faked game processes (renamed copies of the spoofer executable) that directly run the countdown timer when double-clicked by the user, with custom durations and auto-delete settings embedded directly inside the binary. No console windows are allocated for the faked processes.
 
-**Automatic Self-Destruction (`AUTO_DELETE_ON_TIMER_END`)** cleans up all faked executables, parent folders, and generated Steam manifests in the background once the countdown timer finishes. Set `AUTO_DELETE_ON_EXIT` as well if you also want the launcher to kill faked processes and delete their files when orbshacker closes.
+**Automatic Self-Destruction (`AUTO_DELETE_ON_TIMER_END`)** cleans up all faked executables, parent folders, and generated Steam manifests in the background once the countdown timer finishes. `SELF_DESTRUCT_DELAY_SECONDS` controls how long the timer waits after completion before closing/deleting. Set `AUTO_DELETE_ON_EXIT` as well if you also want the launcher to kill faked processes and delete their files when orbshacker closes.
 
 **Multi-Game Support** lets you run multiple fake processes simultaneously, completing all orb quests at once. Launch a game, press Enter, pick another, repeat. Each process runs independently and Discord sees all of them.
 
@@ -142,7 +142,7 @@ Launch the tool. Select your first game. After the process is launched, press En
 
 The tool connects to Discord's official API (`/api/v9/applications/detectable`) to get the live game list. It extracts the exact process name Discord expects for each game. It copies the spoofer executable (or base Python interpreter in source mode) to the configured folder (defaults to `Desktop/Win64/`), renames it to match the game's executable name, and bakes the active configuration directly inside it.
 
-When the faked game executable runs, it acts as a standalone countdown timer with its settings embedded. When the countdown completes, it automatically triggers a background self-destruction script (if `AUTO_DELETE_ON_TIMER_END` is enabled) to delete the faked files and empty parent directories. The self-destruction script uses bounded retries and independent commands, so a locked file can never abort the rest of the cleanup.
+When the faked game executable runs, it acts as a standalone countdown timer with its settings embedded. When the countdown completes, it waits for the configured self-destruct delay (if `AUTO_DELETE_ON_TIMER_END` or `AUTO_CLOSE` is enabled), then triggers a background self-destruction script (if `AUTO_DELETE_ON_TIMER_END` is enabled) to delete the faked files and empty parent directories. The self-destruction script uses bounded retries and independent commands, so a locked file can never abort the rest of the cleanup.
 
 Steam Quest Mode adds a layer: it generates a fake `appmanifest_<appid>.acf` in `steamapps/` and places the executable in `steamapps/common/<game>/`, satisfying Discord's additional manifest check for games like Marathon or Toxic Commando. Both the manifest and the executable are checked before writing: files that were not created by orbshacker (i.e. a game you really have installed) are never overwritten.
 
@@ -192,6 +192,7 @@ Copy `settings.example.py` to `settings.py` and edit the values (frozen builds u
 | `AUTO_DELETE_ON_TIMER_END` | `True` | Delete faked files when the countdown finishes. Precedes `AUTO_CLOSE` |
 | `AUTO_DELETE_ON_EXIT` | `False` | Kill faked processes + delete files when the launcher exits |
 | `TIMER_MINUTES` | `15` | Countdown duration (1–1440) |
+| `SELF_DESTRUCT_DELAY_SECONDS` | `10` | Seconds to wait after completion before auto-close/self-destruct (`0` = immediate) |
 
 The legacy `AUTO_DELETE` key is accepted and maps to `AUTO_DELETE_ON_TIMER_END`. The application version comes from the git tag used for the build and is not user-configurable; changing it manually would break update detection.
 

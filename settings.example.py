@@ -24,3 +24,7 @@ AUTO_DELETE_ON_EXIT = False
 
 # ── Timer duration (in minutes) – Discord quests normally require 15 minutes ──
 TIMER_MINUTES = 15
+
+# Delay before auto-close/self-destruct after the timer ends (seconds).
+# Set to 0 to close/delete immediately when the timer completes.
+SELF_DESTRUCT_DELAY_SECONDS = 10

@@ -32,6 +32,7 @@ BAKED_CONFIG_KEYS = (
     "TIMER_MINUTES",
     "AUTO_CLOSE",
     "AUTO_DELETE_ON_TIMER_END",
+    "SELF_DESTRUCT_DELAY_SECONDS",
     "STEAM_MANIFEST_PATH",
     "CLEANUP_DIRS",
     "EXTRA_FILES",
@@ -47,6 +48,7 @@ def resolve_config(minutes=None) -> dict:
         "TIMER_MINUTES": DEFAULT_MINUTES,
         "AUTO_CLOSE": True,
         "AUTO_DELETE_ON_TIMER_END": True,
+        "SELF_DESTRUCT_DELAY_SECONDS": CLOSE_GRACE_PERIOD_SECONDS,
         "STEAM_MANIFEST_PATH": None,
         "CLEANUP_DIRS": [],
         "EXTRA_FILES": [],
@@ -60,6 +62,9 @@ def resolve_config(minutes=None) -> dict:
             cfg["TIMER_MINUTES"] = config.TIMER_MINUTES
             cfg["AUTO_CLOSE"] = config.AUTO_CLOSE
             cfg["AUTO_DELETE_ON_TIMER_END"] = config.AUTO_DELETE_ON_TIMER_END
+            cfg["SELF_DESTRUCT_DELAY_SECONDS"] = getattr(
+                config, "SELF_DESTRUCT_DELAY_SECONDS", CLOSE_GRACE_PERIOD_SECONDS
+            )
             cfg["STEAM_MANIFEST_PATH"] = config.STEAM_MANIFEST_PATH
         except Exception:
             pass
@@ -155,11 +160,16 @@ class TimerApp:
         cleanup_files=None,
         cleanup_dirs=None,
         title: str = WINDOW_TITLE,
+        close_grace_seconds=CLOSE_GRACE_PERIOD_SECONDS,
     ):
         self.root = root
         self.auto_delete = bool(auto_delete)
         self.cleanup_files = list(cleanup_files or [])
         self.cleanup_dirs = list(cleanup_dirs or [])
+        try:
+            self.close_grace_seconds = max(0, int(close_grace_seconds))
+        except (TypeError, ValueError):
+            self.close_grace_seconds = CLOSE_GRACE_PERIOD_SECONDS
 
         root.title(title)
         root.geometry(WINDOW_SIZE)
@@ -173,7 +183,7 @@ class TimerApp:
 
         self.auto_close_toggle = tk.Checkbutton(
             root,
-            text="Close when timer ends",
+            text="Close / self-destruct when timer ends",
             variable=self.auto_close,
             command=self.toggle_auto_close,
             font=("Segoe UI", 10),
@@ -297,8 +307,7 @@ class TimerApp:
             self.update_time_adjust_buttons()
             self.root.update()
 
-            # Mirrors the ordering in TimerApp.txt:
-            # self-destruct takes priority, then auto-close, else idle at 00:00
+            # Self-destruct takes priority, then optional auto-close, else idle at 00:00.
             if self.auto_delete or self.auto_close.get():
                 self.start_close_countdown()
             else:
@@ -308,9 +317,7 @@ class TimerApp:
     # Auto-close
     # ------------------------------------------------------------------
     def toggle_auto_close(self) -> None:
-        if self.auto_close.get() and self.remaining <= 0:
-            if self.auto_delete:
-                return
+        if self.auto_close.get() and self.remaining <= 0 and not self.auto_delete:
             self.start_close_countdown()
 
     # ------------------------------------------------------------------
@@ -355,8 +362,16 @@ class TimerApp:
         self.auto_close_toggle.config(state="disabled")
         self.minus_button.config(state="disabled")
         self.plus_button.config(state="disabled")
+
+        if self.close_grace_seconds <= 0:
+            if self.auto_delete:
+                self.trigger_self_destruction()
+            else:
+                self.root.destroy()
+            sys.exit(0)
+
         self.label.config(font=("Consolas", 32, "bold"))
-        self._close_countdown(CLOSE_GRACE_PERIOD_SECONDS)
+        self._close_countdown(self.close_grace_seconds)
 
     def _close_countdown(self, remaining: int) -> None:
         if remaining <= 0:
@@ -366,8 +381,13 @@ class TimerApp:
                 self.root.destroy()
             sys.exit(0)
 
+        action = "Self-destruct in" if self.auto_delete else "Closing in"
+        self.status.config(
+            text="Complete - self-destructing" if self.auto_delete else "Complete - closing",
+            fg=DONE_COLOR,
+        )
         self.label.config(
-            text=f"Closing in {remaining}",
+            text=f"{action} {remaining}",
             fg=DONE_COLOR,
         )
 
@@ -420,6 +440,7 @@ def run_timer(minutes=None) -> None:
         cleanup_files=files,
         cleanup_dirs=dirs,
         title=title,
+        close_grace_seconds=cfg.get("SELF_DESTRUCT_DELAY_SECONDS", CLOSE_GRACE_PERIOD_SECONDS),
     )
     root.mainloop()
 

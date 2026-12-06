@@ -60,6 +60,7 @@ class TestSettingsValidation:
         assert payload["TIMER_MINUTES"] == 15
         assert payload["AUTO_DELETE_ON_TIMER_END"] is True
         assert payload["AUTO_DELETE_ON_EXIT"] is False
+        assert payload["SELF_DESTRUCT_DELAY_SECONDS"] == 10
 
     def test_ensure_user_settings_skips_faked_games(self, tmp_path):
         exe_path = tmp_path / "TslGame.exe"
@@ -113,6 +114,18 @@ class TestSettingsValidation:
             flag = config._get_validated("AUTO_DELETE_ON_TIMER_END")
         assert timer == config.DEFAULTS["TIMER_MINUTES"]
         assert flag == config.DEFAULTS["AUTO_DELETE_ON_TIMER_END"]
+
+    def test_self_destruct_delay_validation(self):
+        with patch.object(config, "_user", {"SELF_DESTRUCT_DELAY_SECONDS": "ten"}):
+            with pytest.warns(UserWarning):
+                assert config._get_validated("SELF_DESTRUCT_DELAY_SECONDS") == config.DEFAULTS["SELF_DESTRUCT_DELAY_SECONDS"]
+        with patch.object(config, "_user", {"SELF_DESTRUCT_DELAY_SECONDS": -1}):
+            with pytest.warns(UserWarning):
+                assert config._get_validated("SELF_DESTRUCT_DELAY_SECONDS") == config.DEFAULTS["SELF_DESTRUCT_DELAY_SECONDS"]
+        with patch.object(config, "_user", {"SELF_DESTRUCT_DELAY_SECONDS": 0}):
+            assert config._get_validated("SELF_DESTRUCT_DELAY_SECONDS") == 0
+        with patch.object(config, "_user", {"SELF_DESTRUCT_DELAY_SECONDS": 30}):
+            assert config._get_validated("SELF_DESTRUCT_DELAY_SECONDS") == 30
 
     def test_legacy_auto_delete_key_maps_to_timer_end(self):
         with patch.object(config, "_user", {"AUTO_DELETE": True}):

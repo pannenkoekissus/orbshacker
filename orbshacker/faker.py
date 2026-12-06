@@ -147,6 +147,7 @@ class GameFaker:
             "TIMER_MINUTES": config.TIMER_MINUTES,
             "AUTO_CLOSE": config.AUTO_CLOSE,
             "AUTO_DELETE_ON_TIMER_END": config.AUTO_DELETE_ON_TIMER_END,
+            "SELF_DESTRUCT_DELAY_SECONDS": config.SELF_DESTRUCT_DELAY_SECONDS,
             "STEAM_MANIFEST_PATH": str(manifest_path).replace("\\", "/") if manifest_path else None,
             "CLEANUP_DIRS": [str(d).replace("\\", "/") for d in cleanup_dirs],
             "EXTRA_FILES": [str(f).replace("\\", "/") for f in extra_files],
