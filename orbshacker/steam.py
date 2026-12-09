@@ -474,7 +474,7 @@ def steam_quest_mode(faker: GameFaker) -> None:
         return
 
     print()
-    faker.launch_executable(result)
+    faker.launch_executable(result, game["name"])
     print_color("\n[OK] Steam Quest setup complete!", Colors.GREEN, bold=True)
     print_color("[!] Discord MUST be running for detection to work.", Colors.YELLOW)
     print_color("[*] Keep the process running until the quest is done.", Colors.CYAN)
