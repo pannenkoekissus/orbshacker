@@ -27,7 +27,7 @@
 
 ## NOTICE
 
-The fellow developer Ry0x7 has added a lot of changes, including a full clown GUI, CLI options, and automatic quest fetching. This fork is hereby discontinued. Please use [that project](https://github.com/Ry0x7/orbifier) instead. 
+The fellow developer Ry0x7 has added a lot of changes, including a full blown GUI, CLI options, and automatic quest fetching. This fork is hereby discontinued. Please use [that project](https://github.com/Ry0x7/orbifier) instead. 
 
 ## What is this
 
